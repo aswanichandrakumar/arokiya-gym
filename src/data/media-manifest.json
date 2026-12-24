@@ -1,0 +1,273 @@
+{
+  "branding/arokiya-crest": {
+    "webp": "/images/arokiya/branding/arokiya-crest.webp",
+    "avif": "/images/arokiya/branding/arokiya-crest.avif",
+    "png": "/images/arokiya/branding/arokiya-crest.png",
+    "width": 521,
+    "height": 479,
+    "alt": "Official Arokiya Gym & Fitness Studio crest emblem — Since 1999, We Shape Your Dreams",
+    "category": "branding",
+    "verifiedOfficialAsset": true
+  },
+  "branding/arokiya-signage-street": {
+    "webp": "/images/arokiya/branding/arokiya-signage-street.webp",
+    "avif": "/images/arokiya/branding/arokiya-signage-street.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Official Arokiya Gym & Fitness Studio exterior signboard in Mettupalayam showing Since 1999, Men & Women, Timing 5.30am to 10.00pm",
+    "category": "branding",
+    "verifiedOfficialAsset": true
+  },
+  "branding/arokiya-qr-payment": {
+    "webp": "/images/arokiya/branding/arokiya-qr-payment.webp",
+    "avif": "/images/arokiya/branding/arokiya-qr-payment.avif",
+    "width": 900,
+    "height": 874,
+    "alt": "Official Arokiya Gym & Fitness Studio UPI payment QR code",
+    "category": "branding",
+    "verifiedOfficialAsset": true
+  },
+  "founder/abdul-rahim-portrait": {
+    "webp": "/images/arokiya/founder/abdul-rahim-portrait.webp",
+    "avif": "/images/arokiya/founder/abdul-rahim-portrait.avif",
+    "width": 914,
+    "height": 1269,
+    "alt": "Founder L. Abdul Rahim in official Arokiya Gym & Fitness Studio yellow training vest",
+    "category": "founder",
+    "verifiedOfficialAsset": true
+  },
+  "founder/abdul-rahim-crest": {
+    "webp": "/images/arokiya/founder/abdul-rahim-crest.webp",
+    "avif": "/images/arokiya/founder/abdul-rahim-crest.avif",
+    "width": 1044,
+    "height": 1280,
+    "alt": "L. Abdul Rahim standing beside the Arokiya Gym & Fitness Studio emblem wall",
+    "category": "founder",
+    "verifiedOfficialAsset": true
+  },
+  "founder/abdul-rahim-felicitation": {
+    "webp": "/images/arokiya/founder/abdul-rahim-felicitation.webp",
+    "avif": "/images/arokiya/founder/abdul-rahim-felicitation.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Founder L. Abdul Rahim honoring a guest beneath the Arokiya emblem",
+    "category": "founder",
+    "verifiedOfficialAsset": true
+  },
+  "hero/arokiya-team-stage": {
+    "webp": "/images/arokiya/hero/arokiya-team-stage.webp",
+    "avif": "/images/arokiya/hero/arokiya-team-stage.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Founder L. Abdul Rahim with bodybuilding athlete and the uniformed Arokiya coaching team",
+    "category": "hero",
+    "verifiedOfficialAsset": true
+  },
+  "hero/arokiya-gym-floor-wide": {
+    "webp": "/images/arokiya/hero/arokiya-gym-floor-wide.webp",
+    "avif": "/images/arokiya/hero/arokiya-gym-floor-wide.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Arokiya Gym & Fitness Studio main strength floor with benches, racks, and Smith machine",
+    "category": "hero",
+    "verifiedOfficialAsset": true
+  },
+  "interior/strength-floor-panorama": {
+    "webp": "/images/arokiya/interior/strength-floor-panorama.webp",
+    "avif": "/images/arokiya/interior/strength-floor-panorama.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Main training floor at Arokiya Gym & Fitness Studio in Mettupalayam",
+    "category": "interior",
+    "verifiedOfficialAsset": true
+  },
+  "interior/cable-and-free-weights": {
+    "webp": "/images/arokiya/interior/cable-and-free-weights.webp",
+    "avif": "/images/arokiya/interior/cable-and-free-weights.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Cable crossover, lat pulldown, and strength stations inside Arokiya Gym",
+    "category": "interior",
+    "verifiedOfficialAsset": true
+  },
+  "interior/cardio-and-spin-zone": {
+    "webp": "/images/arokiya/interior/cardio-and-spin-zone.webp",
+    "avif": "/images/arokiya/interior/cardio-and-spin-zone.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Dedicated cardio zone with spin bikes, treadmills, and cross-trainers at Arokiya Gym",
+    "category": "interior",
+    "verifiedOfficialAsset": true
+  },
+  "interior/spartan-mural-walkway": {
+    "webp": "/images/arokiya/interior/spartan-mural-walkway.webp",
+    "avif": "/images/arokiya/interior/spartan-mural-walkway.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Warrior mural corridor and treadmill deck at Arokiya Gym & Fitness Studio",
+    "category": "interior",
+    "verifiedOfficialAsset": true
+  },
+  "equipment/cardio-lineup": {
+    "webp": "/images/arokiya/equipment/cardio-lineup.webp",
+    "avif": "/images/arokiya/equipment/cardio-lineup.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Infinity Fitness spin bikes and commercial treadmills in the Arokiya cardio bay",
+    "category": "equipment",
+    "verifiedOfficialAsset": true
+  },
+  "equipment/cable-pulldown-station": {
+    "webp": "/images/arokiya/equipment/cable-pulldown-station.webp",
+    "avif": "/images/arokiya/equipment/cable-pulldown-station.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Commercial multi-gym cable tower and lat pulldown station at Arokiya",
+    "category": "equipment",
+    "verifiedOfficialAsset": true
+  },
+  "equipment/smith-and-bench-zone": {
+    "webp": "/images/arokiya/equipment/smith-and-bench-zone.webp",
+    "avif": "/images/arokiya/equipment/smith-and-bench-zone.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Smith machine, adjustable benches, and free-weight stations at Arokiya Gym",
+    "category": "equipment",
+    "verifiedOfficialAsset": true
+  },
+  "training/trainer-anand": {
+    "webp": "/images/arokiya/training/trainer-anand.webp",
+    "avif": "/images/arokiya/training/trainer-anand.avif",
+    "width": 1000,
+    "height": 1501,
+    "alt": "Mr. P. Anand, Fitness Trainer at Arokiya Gym & Fitness Studio",
+    "category": "training",
+    "verifiedOfficialAsset": true
+  },
+  "training/trainer-kathar": {
+    "webp": "/images/arokiya/training/trainer-kathar.webp",
+    "avif": "/images/arokiya/training/trainer-kathar.avif",
+    "width": 1000,
+    "height": 1501,
+    "alt": "Mr. Kathar, Fitness Trainer at Arokiya Gym & Fitness Studio",
+    "category": "training",
+    "verifiedOfficialAsset": true
+  },
+  "training/trainer-sudhakar": {
+    "webp": "/images/arokiya/training/trainer-sudhakar.webp",
+    "avif": "/images/arokiya/training/trainer-sudhakar.avif",
+    "width": 1000,
+    "height": 1501,
+    "alt": "Mr. G. Sudhakar, Fitness Trainer at Arokiya Gym & Fitness Studio",
+    "category": "training",
+    "verifiedOfficialAsset": true
+  },
+  "training/trainer-arun": {
+    "webp": "/images/arokiya/training/trainer-arun.webp",
+    "avif": "/images/arokiya/training/trainer-arun.avif",
+    "width": 1000,
+    "height": 1501,
+    "alt": "Mr. Arun, Fitness Trainer at Arokiya Gym & Fitness Studio",
+    "category": "training",
+    "verifiedOfficialAsset": true
+  },
+  "training/bodybuilding-team-pose": {
+    "webp": "/images/arokiya/training/bodybuilding-team-pose.webp",
+    "avif": "/images/arokiya/training/bodybuilding-team-pose.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Bodybuilding showcase with L. Abdul Rahim and the Arokiya trainer team",
+    "category": "training",
+    "verifiedOfficialAsset": true
+  },
+  "members/women-community-welcome": {
+    "webp": "/images/arokiya/members/women-community-welcome.webp",
+    "avif": "/images/arokiya/members/women-community-welcome.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Women members and guests with Founder L. Abdul Rahim at Arokiya Gym & Fitness Studio",
+    "category": "members",
+    "verifiedOfficialAsset": true
+  },
+  "members/community-guests-reception": {
+    "webp": "/images/arokiya/members/community-guests-reception.webp",
+    "avif": "/images/arokiya/members/community-guests-reception.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "L. Abdul Rahim with guests at the Arokiya Gym reception desk",
+    "category": "members",
+    "verifiedOfficialAsset": true
+  },
+  "events/ribbon-cutting-ceremony": {
+    "webp": "/images/arokiya/events/ribbon-cutting-ceremony.webp",
+    "avif": "/images/arokiya/events/ribbon-cutting-ceremony.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Arokiya Gym & Fitness Studio studio inauguration ribbon-cutting ceremony with L. Abdul Rahim",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/inauguration-team-dignitaries": {
+    "webp": "/images/arokiya/events/inauguration-team-dignitaries.webp",
+    "avif": "/images/arokiya/events/inauguration-team-dignitaries.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Community dignitaries and family gathered on the Arokiya Gym floor during launch",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/press-media-coverage": {
+    "webp": "/images/arokiya/events/press-media-coverage.webp",
+    "avif": "/images/arokiya/events/press-media-coverage.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Regional press and media coverage at the Arokiya Gym & Fitness Studio inauguration",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/welcome-ribbon-entrance": {
+    "webp": "/images/arokiya/events/welcome-ribbon-entrance.webp",
+    "avif": "/images/arokiya/events/welcome-ribbon-entrance.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Inauguration entrance ceremony at Arokiya Gym & Fitness Studio",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/flower-welcome-arrival": {
+    "webp": "/images/arokiya/events/flower-welcome-arrival.webp",
+    "avif": "/images/arokiya/events/flower-welcome-arrival.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "L. Abdul Rahim greeting guests outside Arokiya Gym & Fitness Studio",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/women-ribbon-inauguration": {
+    "webp": "/images/arokiya/events/women-ribbon-inauguration.webp",
+    "avif": "/images/arokiya/events/women-ribbon-inauguration.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Ribbon-cutting celebration with women guests and L. Abdul Rahim at Arokiya",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/reception-handshake": {
+    "webp": "/images/arokiya/events/reception-handshake.webp",
+    "avif": "/images/arokiya/events/reception-handshake.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "L. Abdul Rahim welcoming a community guest at the Arokiya reception",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  },
+  "events/guest-felicitation": {
+    "webp": "/images/arokiya/events/guest-felicitation.webp",
+    "avif": "/images/arokiya/events/guest-felicitation.avif",
+    "width": 1280,
+    "height": 853,
+    "alt": "Guest felicitation in front of the Arokiya Gym & Fitness Studio crest",
+    "category": "events",
+    "verifiedOfficialAsset": true
+  }
+}
