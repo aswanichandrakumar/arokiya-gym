@@ -5,13 +5,21 @@ import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import {
   ensureGsapRegistered,
+  gsap,
   ScrollTrigger,
   isDesktopFinePointer,
   prefersReducedMotion,
 } from "@/lib/motion";
 
+declare global {
+  interface Window {
+    __arokiyaScrollTop?: () => void;
+  }
+}
+
 export function MotionShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const prevPathRef = useRef(pathname);
   const [cursorLabel, setCursorLabel] = useState<string | null>(null);
   const [cursorActive, setCursorActive] = useState(false);
 
@@ -20,29 +28,59 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
   const lastLabelRef = useRef<string | null>(null);
   const lastActiveRef = useRef(false);
 
-  // Smooth scrolling via Lenis + GSAP ScrollTrigger sync
+  // Desktop-only Lenis smooth scrolling started lazily after initial paint/interaction
   useEffect(() => {
     ensureGsapRegistered();
-    if (prefersReducedMotion()) return;
+    if (prefersReducedMotion() || !isDesktopFinePointer()) {
+      window.__arokiyaScrollTop = () => {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+        });
+      };
+      return;
+    }
 
-    const lenis = new Lenis({
-      duration: 1.0,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
+    let lenis: Lenis | null = null;
+    let tick: ((time: number) => void) | null = null;
+    let initTimer: ReturnType<typeof setTimeout> | null = null;
 
-    lenis.on("scroll", ScrollTrigger.update);
+    const initLenis = () => {
+      if (lenis) return;
+      lenis = new Lenis({
+        duration: 1.0,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        autoRaf: false,
+      });
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+      lenis.on("scroll", ScrollTrigger.update);
+
+      tick = (time: number) => {
+        lenis?.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+
+      window.__arokiyaScrollTop = () => {
+        lenis?.scrollTo(0, { duration: 0.9 });
+      };
     };
-    rafId = requestAnimationFrame(raf);
+
+    window.__arokiyaScrollTop = () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Defer Lenis boot slightly past first paint so initial TBT stays low
+    initTimer = setTimeout(initLenis, 900);
+    window.addEventListener("wheel", initLenis, { once: true, passive: true });
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      if (initTimer) clearTimeout(initTimer);
+      window.removeEventListener("wheel", initLenis);
+      if (tick) gsap.ticker.remove(tick);
+      lenis?.destroy();
+      delete window.__arokiyaScrollTop;
     };
   }, []);
 
@@ -77,16 +115,18 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
     };
   }, [pathname]);
 
-  // Refresh ScrollTrigger on route changes
+  // Refresh ScrollTrigger only on subsequent route navigations
   useEffect(() => {
+    if (prevPathRef.current === pathname) return;
+    prevPathRef.current = pathname;
     ensureGsapRegistered();
     const t = setTimeout(() => {
       ScrollTrigger.refresh();
-    }, 120);
+    }, 100);
     return () => clearTimeout(t);
   }, [pathname]);
 
-  // Desktop-only custom cursor with state-change deduplication
+  // Subtle desktop-only custom cursor
   useEffect(() => {
     if (prefersReducedMotion() || !isDesktopFinePointer()) return;
 
@@ -144,10 +184,10 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
       <div
         ref={cursorRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[90] -translate-x-1/2 -translate-y-1/2 hidden md:flex items-center justify-center opacity-0 transition-[width,height,background-color,opacity] duration-200 will-change-transform"
+        className="pointer-events-none fixed top-0 left-0 z-[90] -translate-x-1/2 -translate-y-1/2 hidden lg:flex items-center justify-center opacity-0 transition-[width,height,background-color,opacity] duration-200 will-change-transform"
         style={{
-          width: cursorLabel ? 72 : cursorActive ? 34 : 14,
-          height: cursorLabel ? 72 : cursorActive ? 34 : 14,
+          width: cursorLabel ? 70 : cursorActive ? 32 : 12,
+          height: cursorLabel ? 70 : cursorActive ? 32 : 12,
           borderRadius: "9999px",
           backgroundColor: cursorLabel
             ? "#D7FF32"

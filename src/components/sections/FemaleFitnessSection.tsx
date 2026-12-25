@@ -4,35 +4,78 @@ import { useEffect, useRef } from "react";
 import { BUSINESS, buildWhatsAppEnquiryUrl } from "@/data/business";
 import { ArokiyaMediaImage } from "@/components/ArokiyaMediaImage";
 import { MagneticButton } from "@/components/MagneticButton";
-import { ensureGsapRegistered, gsap, prefersReducedMotion } from "@/lib/motion";
+import { ensureGsapRegistered, gsap } from "@/lib/motion";
 
 export function FemaleFitnessSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const heroPhotoRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     ensureGsapRegistered();
-    if (prefersReducedMotion() || !sectionRef.current) return;
+    if (!sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".female-reveal",
-        { y: 28, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.12,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
-          },
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.desktop);
+
+        gsap.fromTo(
+          ".female-stagger",
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
+            },
+          }
+        );
+
+        if (heroPhotoRef.current) {
+          gsap.fromTo(
+            heroPhotoRef.current,
+            { clipPath: "inset(0 0 100% 0)" },
+            {
+              clipPath: "inset(0 0 0% 0)",
+              duration: 0.9,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: heroPhotoRef.current,
+                start: "top 84%",
+                once: true,
+              },
+            }
+          );
+
+          if (isDesktop) {
+            const img = heroPhotoRef.current.querySelector("img");
+            if (img) {
+              gsap.to(img, {
+                yPercent: -5,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: heroPhotoRef.current,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              });
+            }
+          }
         }
-      );
-    }, sectionRef);
+      }
+    );
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   const femaleEnquiryUrl = buildWhatsAppEnquiryUrl(
@@ -47,23 +90,23 @@ export function FemaleFitnessSection() {
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-          <div className="female-reveal lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#D7FF32]">
-              05 · Unisex & Dedicated Female Batches
+          <div className="lg:col-span-6 space-y-6">
+            <p className="female-stagger text-xs font-semibold uppercase tracking-[0.26em] text-[#D7FF32]">
+              05 · Unisex &amp; Dedicated Female Batches
             </p>
-            <h2 className="font-display text-[clamp(2.8rem,6vw,5.2rem)] uppercase leading-[0.9] text-[#F4F4F4]">
+            <h2 className="female-stagger font-display text-[clamp(2.8rem,6vw,5.2rem)] uppercase leading-[0.9] text-[#F4F4F4]">
               STRENGTH BELONGS
               <br />
               <span className="text-[#D7FF32]">TO EVERYONE.</span>
             </h2>
-            <p className="max-w-xl text-base leading-relaxed text-[#A0A0A0] sm:text-lg">
+            <p className="female-stagger max-w-xl text-base leading-relaxed text-[#A0A0A0] sm:text-lg">
               {BUSINESS.name} operates as a welcoming unisex fitness studio in
               Mettupalayam with separately advertised female batch timings so
               women can train comfortably with structured coaching, strength
               equipment, cardio conditioning, and guidance.
             </p>
 
-            <div className="border-l-2 border-[#D7FF32] bg-[#181818] p-5 text-sm text-[#A0A0A0]">
+            <div className="female-stagger border-l-2 border-[#D7FF32] bg-[#181818] p-5 text-sm text-[#A0A0A0]">
               <p className="font-semibold uppercase tracking-[0.16em] text-[#F4F4F4]">
                 Batch Timings Verification
               </p>
@@ -72,7 +115,7 @@ export function FemaleFitnessSection() {
               </p>
             </div>
 
-            <div className="flex flex-wrap gap-4 pt-2">
+            <div className="female-stagger flex flex-wrap gap-4 pt-2">
               <MagneticButton
                 href={femaleEnquiryUrl}
                 target="_blank"
@@ -89,8 +132,11 @@ export function FemaleFitnessSection() {
             </div>
           </div>
 
-          <div className="female-reveal lg:col-span-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="overflow-hidden border border-[#333333] bg-[#181818] sm:col-span-2">
+          <div className="lg:col-span-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div
+              ref={heroPhotoRef}
+              className="overflow-hidden border border-[#333333] bg-[#181818] sm:col-span-2"
+            >
               <ArokiyaMediaImage
                 assetKey="members/women-community-welcome"
                 sizes="(max-width: 1024px) 100vw, 48vw"
@@ -102,7 +148,7 @@ export function FemaleFitnessSection() {
               </div>
             </div>
 
-            <div className="overflow-hidden border border-[#333333] bg-[#181818]">
+            <div className="female-stagger overflow-hidden border border-[#333333] bg-[#181818]">
               <ArokiyaMediaImage
                 assetKey="events/women-ribbon-inauguration"
                 sizes="(max-width: 640px) 100vw, 24vw"
@@ -110,7 +156,7 @@ export function FemaleFitnessSection() {
               />
             </div>
 
-            <div className="flex flex-col justify-between border border-dashed border-[#333333] bg-[#181818]/70 p-5">
+            <div className="female-stagger flex flex-col justify-between border border-dashed border-[#333333] bg-[#181818]/70 p-5">
               <div>
                 <span className="inline-block border border-[#333333] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D7FF32]">
                   Owner Media Slot
@@ -123,7 +169,7 @@ export function FemaleFitnessSection() {
                   here once explicitly approved and provided by the studio.
                 </p>
               </div>
-              <span className="mt-4 text-[10px] uppercase tracking-[0.18em] text-[#777777]">
+              <span className="mt-4 text-[10px] uppercase tracking-[0.18em] text-[#A0A0A0]">
                 No stock photos used
               </span>
             </div>

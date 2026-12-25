@@ -16,10 +16,9 @@ export function FloatingActions() {
         href={quickWa}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Enquire on WhatsApp"
-        className="fixed bottom-6 right-6 z-40 hidden md:inline-flex items-center gap-3 border border-[#333333] bg-[#181818]/95 px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F4F4] shadow-2xl backdrop-blur-md transition-all duration-300 hover:border-[#D7FF32] hover:bg-[#D7FF32] hover:text-[#101010]"
+        className="group fixed bottom-6 right-6 z-40 hidden md:inline-flex items-center gap-3 border border-[#333333] bg-[#181818]/95 px-4 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#F4F4F4] shadow-2xl backdrop-blur-md transition-all duration-300 hover:border-[#D7FF32] hover:bg-[#D7FF32] hover:text-[#101010]"
       >
-        <MessageCircle className="h-4 w-4 text-[#D7FF32] group-hover:text-[#101010]" />
+        <MessageCircle className="h-4 w-4 text-[#D7FF32] transition-colors group-hover:text-[#101010]" />
         <span>WhatsApp Enquiry</span>
       </a>
 

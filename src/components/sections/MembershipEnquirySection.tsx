@@ -1,11 +1,12 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { CheckCircle2, MessageCircle, Phone } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle, Phone } from "lucide-react";
 import { BUSINESS } from "@/data/business";
 import { TRAINING_PROGRAMS } from "@/data/programs";
 import { MagneticButton } from "@/components/MagneticButton";
+import { ensureGsapRegistered, gsap } from "@/lib/motion";
 
 const QUICK_GOALS = [
   "Strength Training",
@@ -48,12 +49,26 @@ function MembershipFormInner() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (name.trim().length < 2) {
+      setError("Please enter your full name (at least 2 characters).");
+      return;
+    }
+    const digits = phone.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15) {
+      setError("Please enter a valid 10-digit mobile or WhatsApp number.");
+      return;
+    }
+
     setSubmitting(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     try {
       const res = await fetch("/api/enquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           name,
           phone,
@@ -72,12 +87,12 @@ function MembershipFormInner() {
       if (!res.ok || !json.ok) {
         setError(
           json.error ??
-            "Unable to submit enquiry. Please message us on WhatsApp."
+            "Unable to submit enquiry. Please message us directly on WhatsApp."
         );
       } else {
         setResult({
           whatsappUrl: json.whatsappUrl ?? BUSINESS.contact.whatsappUrl,
-          name,
+          name: name.trim(),
         });
         setName("");
         setPhone("");
@@ -85,16 +100,17 @@ function MembershipFormInner() {
       }
     } catch {
       setError(
-        "Network error while sending enquiry. Please try WhatsApp directly."
+        "Request timed out or network failed. Please reach us directly on WhatsApp or call +91 97867 60163."
       );
     } finally {
+      clearTimeout(timeoutId);
       setSubmitting(false);
     }
   };
 
   if (result) {
     return (
-      <div className="space-y-6 py-6">
+      <div className="space-y-6 py-6" role="status" aria-live="polite">
         <div className="inline-flex h-12 w-12 items-center justify-center border border-[#D7FF32] bg-[#D7FF32]/15 text-[#D7FF32]">
           <CheckCircle2 className="h-6 w-6" />
         </div>
@@ -102,9 +118,9 @@ function MembershipFormInner() {
           Enquiry Prepared, {result.name}
         </h3>
         <p className="text-sm leading-relaxed text-[#A0A0A0]">
-          Your details have been validated. Tap below to send your pre-filled
-          membership enquiry directly to {BUSINESS.name} on WhatsApp for
-          immediate batch &amp; fee confirmation.
+          Your enquiry has been verified. Tap below to send your pre-filled
+          details directly to {BUSINESS.name} on WhatsApp for immediate batch
+          &amp; membership confirmation.
         </p>
         <div className="flex flex-wrap gap-3">
           <MagneticButton
@@ -117,7 +133,7 @@ function MembershipFormInner() {
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="border border-[#333333] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#F4F4F4] hover:border-[#D7FF32]"
+            className="border border-[#333333] px-5 py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-[#F4F4F4] transition-colors hover:border-[#D7FF32]"
           >
             Submit Another
           </button>
@@ -159,10 +175,10 @@ function MembershipFormInner() {
                     setPreferredTime("Dedicated Female Batch");
                   }
                 }}
-                className={`border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                className={`border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors active:scale-[0.98] ${
                   active
                     ? "border-[#D7FF32] bg-[#D7FF32] text-[#101010]"
-                    : "border-[#333333] bg-[#101010] text-[#A0A0A0] hover:border-[#F4F4F4] hover:text-[#F4F4F4]"
+                    : "border-[#333333] bg-[#101010] text-[#D0D0D0] hover:border-[#F4F4F4] hover:text-[#F4F4F4]"
                 }`}
               >
                 {preset}
@@ -187,7 +203,7 @@ function MembershipFormInner() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your full name"
-            className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3.5 text-sm text-[#F4F4F4] placeholder:text-[#777777] focus:border-[#D7FF32] focus:outline-none"
+            className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3.5 text-sm text-[#F4F4F4] placeholder:text-[#8E8E8E] focus:border-[#D7FF32] focus:outline-none"
           />
         </div>
 
@@ -205,7 +221,7 @@ function MembershipFormInner() {
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="+91 98XXX XXXXX"
-            className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3.5 text-sm text-[#F4F4F4] placeholder:text-[#777777] focus:border-[#D7FF32] focus:outline-none"
+            className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3.5 text-sm text-[#F4F4F4] placeholder:text-[#8E8E8E] focus:border-[#D7FF32] focus:outline-none"
           />
         </div>
       </div>
@@ -278,7 +294,7 @@ function MembershipFormInner() {
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           placeholder="Share your experience level, schedule questions, or personal training interest..."
-          className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3 text-sm text-[#F4F4F4] placeholder:text-[#777777] focus:border-[#D7FF32] focus:outline-none"
+          className="mt-2 w-full border border-[#333333] bg-[#101010] px-4 py-3 text-sm text-[#F4F4F4] placeholder:text-[#8E8E8E] focus:border-[#D7FF32] focus:outline-none"
         />
       </div>
 
@@ -288,16 +304,22 @@ function MembershipFormInner() {
         </p>
       )}
 
-      <div className="pt-2">
+      <div className="pt-2 flex flex-wrap items-center gap-4">
         <MagneticButton
           type="submit"
           variant="lime"
           disabled={submitting}
+          showArrow={!submitting}
           className="w-full sm:w-auto"
         >
-          {submitting
-            ? "Preparing Enquiry..."
-            : "Start Your Fitness Journey"}
+          {submitting ? (
+            <span className="inline-flex items-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Preparing Enquiry...</span>
+            </span>
+          ) : (
+            "Start Your Fitness Journey"
+          )}
         </MagneticButton>
       </div>
     </form>
@@ -305,15 +327,43 @@ function MembershipFormInner() {
 }
 
 export function MembershipEnquirySection() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (!sectionRef.current) return;
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        ".enquiry-reveal",
+        { y: 22, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    });
+    return () => mm.revert();
+  }, []);
+
   return (
     <section
       id="membership-enquiry"
+      ref={sectionRef}
       className="relative border-t border-[#333333] bg-[#101010] py-20 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
           {/* Left Editorial Pitch */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="enquiry-reveal lg:col-span-5 space-y-6">
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#D7FF32]">
               08 · Membership Enquiry
             </p>
@@ -337,7 +387,7 @@ export function MembershipEnquirySection() {
                 <div className="flex items-center gap-3">
                   <MessageCircle className="h-5 w-5 text-[#D7FF32]" />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-[#777777]">
+                    <p className="text-xs uppercase tracking-[0.18em] text-[#A0A0A0]">
                       Instant WhatsApp Desk
                     </p>
                     <p className="font-semibold text-[#F4F4F4]">
@@ -357,7 +407,7 @@ export function MembershipEnquirySection() {
                 <div className="flex items-center gap-3">
                   <Phone className="h-5 w-5 text-[#D7FF32]" />
                   <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-[#777777]">
+                    <p className="text-xs uppercase tracking-[0.18em] text-[#A0A0A0]">
                       Direct Call
                     </p>
                     <p className="font-semibold text-[#F4F4F4]">
@@ -373,7 +423,7 @@ export function MembershipEnquirySection() {
           </div>
 
           {/* Right Membership Conversion Form */}
-          <div className="lg:col-span-7 border border-[#333333] bg-[#181818] p-6 sm:p-10">
+          <div className="enquiry-reveal lg:col-span-7 border border-[#333333] bg-[#181818] p-6 sm:p-10">
             <Suspense
               fallback={
                 <div className="py-12 text-xs uppercase tracking-[0.2em] text-[#A0A0A0]">

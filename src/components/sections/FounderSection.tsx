@@ -4,12 +4,7 @@ import { useEffect, useRef } from "react";
 import { BUSINESS } from "@/data/business";
 import { ArokiyaMediaImage } from "@/components/ArokiyaMediaImage";
 import { MagneticButton } from "@/components/MagneticButton";
-import {
-  ensureGsapRegistered,
-  gsap,
-  isConstrainedMobile,
-  prefersReducedMotion,
-} from "@/lib/motion";
+import { ensureGsapRegistered, gsap } from "@/lib/motion";
 
 export function FounderSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -17,58 +12,104 @@ export function FounderSection() {
 
   useEffect(() => {
     ensureGsapRegistered();
-    if (prefersReducedMotion() || !sectionRef.current) return;
+    if (!sectionRef.current) return;
 
-    const ctx = gsap.context(() => {
-      if (portraitRef.current) {
+    const mm = gsap.matchMedia();
+
+    mm.add(
+      {
+        desktop: "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
+        mobile: "(max-width: 767px) and (prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        const isDesktop = Boolean(context.conditions?.desktop);
+
+        if (portraitRef.current) {
+          gsap.fromTo(
+            portraitRef.current,
+            { clipPath: "inset(0 0 100% 0)" },
+            {
+              clipPath: "inset(0 0 0% 0)",
+              duration: 0.95,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: portraitRef.current,
+                start: "top 82%",
+                once: true,
+              },
+            }
+          );
+
+          if (isDesktop) {
+            const img = portraitRef.current.querySelector("img");
+            if (img) {
+              gsap.to(img, {
+                yPercent: -5,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: sectionRef.current,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              });
+            }
+          }
+        }
+
         gsap.fromTo(
-          portraitRef.current,
-          { clipPath: "inset(0 0 100% 0)" },
+          ".founder-mask-line",
+          { yPercent: 100 },
           {
-            clipPath: "inset(0 0 0% 0)",
-            duration: 1,
+            yPercent: 0,
+            duration: 0.7,
+            stagger: 0.12,
             ease: "power3.out",
             scrollTrigger: {
-              trigger: portraitRef.current,
-              start: "top 80%",
+              trigger: ".founder-copy",
+              start: "top 82%",
               once: true,
             },
           }
         );
 
-        if (!isConstrainedMobile()) {
-          gsap.to(portraitRef.current.querySelector("img"), {
-            yPercent: -6,
-            ease: "none",
+        gsap.fromTo(
+          ".founder-philosophy-item",
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.12,
+            ease: "power2.out",
             scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
+              trigger: ".founder-philosophy",
+              start: "top 85%",
+              once: true,
             },
-          });
-        }
+          }
+        );
+
+        gsap.fromTo(
+          ".trainer-card",
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".trainer-grid",
+              start: "top 84%",
+              once: true,
+            },
+          }
+        );
       }
+    );
 
-      gsap.fromTo(
-        ".founder-mask-line",
-        { yPercent: 100, opacity: 0 },
-        {
-          yPercent: 0,
-          opacity: 1,
-          duration: 0.75,
-          stagger: 0.12,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".founder-copy",
-            start: "top 82%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   const trainers = BUSINESS.coachingTeam.slice(1);
@@ -125,17 +166,17 @@ export function FounderSection() {
               </h2>
             </div>
 
-            <div className="border-l-2 border-[#D7FF32] pl-5 space-y-3">
-              <p className="font-condensed text-2xl uppercase tracking-wider text-[#F4F4F4]">
+            <div className="founder-philosophy border-l-2 border-[#D7FF32] pl-5 space-y-3">
+              <p className="founder-philosophy-item font-condensed text-2xl uppercase tracking-wider text-[#F4F4F4]">
                 {BUSINESS.founder}
               </p>
-              <p className="text-base leading-relaxed text-[#A0A0A0]">
+              <p className="founder-philosophy-item text-base leading-relaxed text-[#A0A0A0]">
                 In 1999, {BUSINESS.founder} founded {BUSINESS.name} in
                 Mettupalayam with a clear conviction: lasting strength is forged
                 through daily discipline, honest coaching, and respect for
                 fundamentals.
               </p>
-              <p className="text-base leading-relaxed text-[#A0A0A0]">
+              <p className="founder-philosophy-item text-base leading-relaxed text-[#A0A0A0]">
                 From hands-on guidance on the training floor to personalized
                 workout and nutrition direction, {BUSINESS.founder} and his
                 uniformed trainer squad maintain an environment where beginners
@@ -144,8 +185,8 @@ export function FounderSection() {
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="border border-[#333333] bg-[#101010] p-4">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+              <div className="founder-philosophy-item border border-[#333333] bg-[#101010] p-4">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#A0A0A0]">
                   Training Philosophy
                 </span>
                 <p className="mt-1.5 text-sm font-medium text-[#F4F4F4]">
@@ -153,8 +194,8 @@ export function FounderSection() {
                   accountability.
                 </p>
               </div>
-              <div className="border border-[#333333] bg-[#101010] p-4">
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+              <div className="founder-philosophy-item border border-[#333333] bg-[#101010] p-4">
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#A0A0A0]">
                   Community Standard
                 </span>
                 <p className="mt-1.5 text-sm font-medium text-[#F4F4F4]">
@@ -165,7 +206,7 @@ export function FounderSection() {
             </div>
 
             <MagneticButton href="/about" variant="outline">
-              Read Full Story & Team
+              Read Full Story &amp; Team
             </MagneticButton>
           </div>
         </div>
@@ -182,15 +223,15 @@ export function FounderSection() {
               </h3>
             </div>
             <p className="text-xs uppercase tracking-[0.18em] text-[#A0A0A0]">
-              Official Arokiya Gym & Fitness Studio Team
+              Official Arokiya Gym &amp; Fitness Studio Team
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="trainer-grid mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {trainers.map((trainer) => (
               <div
                 key={trainer.name}
-                className="group border border-[#333333] bg-[#101010] overflow-hidden"
+                className="trainer-card group border border-[#333333] bg-[#101010] overflow-hidden transition-colors hover:border-[#D7FF32]"
               >
                 <div className="overflow-hidden">
                   <ArokiyaMediaImage

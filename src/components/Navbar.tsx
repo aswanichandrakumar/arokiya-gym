@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Phone, X } from "lucide-react";
 import { BUSINESS } from "@/data/business";
 import { ArokiyaMediaImage } from "@/components/ArokiyaMediaImage";
@@ -31,6 +30,20 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenForPath(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
   return (
     <>
       <header
@@ -45,12 +58,12 @@ export function Navbar() {
           <Link
             href="/"
             className="group flex items-center gap-3.5"
-            aria-label="Arokiya Gym & Fitness Studio Home"
           >
             <div className="relative h-10 w-11 shrink-0 overflow-hidden">
               <ArokiyaMediaImage
                 assetKey="branding/arokiya-crest"
                 sizes="44px"
+                priority
                 className="h-full w-full object-contain"
               />
             </div>
@@ -78,20 +91,20 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={`relative py-2 text-xs font-semibold uppercase tracking-[0.2em] transition-colors ${
                     isActive
                       ? "text-[#D7FF32]"
-                      : "text-[#F4F4F4]/80 hover:text-[#F4F4F4]"
+                      : "text-[#F4F4F4]/85 hover:text-[#F4F4F4]"
                   }`}
                 >
                   {item.label}
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-active-underline"
-                      className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#D7FF32]"
-                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                    />
-                  )}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#D7FF32] transition-transform duration-300 origin-left ${
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    }`}
+                  />
                 </Link>
               );
             })}
@@ -111,7 +124,6 @@ export function Navbar() {
               <MagneticButton
                 href="/#membership-enquiry"
                 variant="lime"
-                className="!px-0"
               >
                 Join Studio
               </MagneticButton>
@@ -121,75 +133,83 @@ export function Navbar() {
               type="button"
               onClick={() => setOpenForPath(mobileOpen ? null : pathname)}
               aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-controls="mobile-nav-drawer"
+              aria-label={
+                mobileOpen ? "Close navigation menu" : "Open navigation menu"
+              }
               className="inline-flex h-11 w-11 items-center justify-center border border-[#333333] bg-[#181818] text-[#F4F4F4] transition-colors hover:border-[#D7FF32] hover:text-[#D7FF32] lg:hidden"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? (
+                <X className="h-5 w-5" />
+              ) : (
+                <Menu className="h-5 w-5" />
+              )}
             </button>
           </div>
         </div>
       </header>
 
       {/* Fullscreen Mobile Navigation Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#101010] px-6 pt-28 pb-10 lg:hidden overflow-y-auto"
-          >
-            <nav aria-label="Mobile Navigation" className="flex flex-col gap-3">
-              {NAV_LINKS.map((item, idx) => {
-                const isActive =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setOpenForPath(null)}
-                    className={`group flex items-baseline justify-between border-b border-[#333333] py-4 ${
-                      isActive ? "text-[#D7FF32]" : "text-[#F4F4F4]"
-                    }`}
-                  >
-                    <span className="font-display text-4xl uppercase tracking-wide">
-                      {item.label}
-                    </span>
-                    <span className="font-condensed text-sm tracking-[0.2em] text-[#777777]">
-                      0{idx + 1}
-                    </span>
-                  </Link>
-                );
-              })}
-            </nav>
+      <div
+        id="mobile-nav-drawer"
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#101010] px-6 pt-28 pb-10 lg:hidden overflow-y-auto transition-all duration-150 ${
+          mobileOpen
+            ? "opacity-100 translate-y-0 pointer-events-auto"
+            : "opacity-0 -translate-y-4 pointer-events-none"
+        }`}
+      >
+        <nav aria-label="Mobile Navigation" className="flex flex-col gap-3">
+          {NAV_LINKS.map((item, idx) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={() => setOpenForPath(null)}
+                className={`group flex items-baseline justify-between border-b border-[#333333] py-4 ${
+                  isActive ? "text-[#D7FF32]" : "text-[#F4F4F4]"
+                }`}
+              >
+                <span className="font-display text-4xl uppercase tracking-wide">
+                  {item.label}
+                </span>
+                <span className="font-condensed text-sm tracking-[0.2em] text-[#A0A0A0]">
+                  0{idx + 1}
+                </span>
+              </Link>
+            );
+          })}
+        </nav>
 
-            <div className="mt-8 space-y-4 border-t border-[#333333] pt-6">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#A0A0A0]">
-                {BUSINESS.location.headOffice.singleLine}
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                <a
-                  href={BUSINESS.contact.whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center bg-[#D7FF32] px-4 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#101010]"
-                >
-                  WhatsApp
-                </a>
-                <a
-                  href={BUSINESS.contact.phoneHref}
-                  className="flex items-center justify-center border border-[#333333] bg-[#181818] px-4 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F4F4F4]"
-                >
-                  Call Studio
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+        <div className="mt-8 space-y-4 border-t border-[#333333] pt-6">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#A0A0A0]">
+            {BUSINESS.location.headOffice.singleLine}
+          </p>
+          <div className="grid grid-cols-2 gap-3">
+            <a
+              href={BUSINESS.contact.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={mobileOpen ? 0 : -1}
+              className="flex items-center justify-center bg-[#D7FF32] px-4 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#101010]"
+            >
+              WhatsApp
+            </a>
+            <a
+              href={BUSINESS.contact.phoneHref}
+              tabIndex={mobileOpen ? 0 : -1}
+              className="flex items-center justify-center border border-[#333333] bg-[#181818] px-4 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-[#F4F4F4]"
+            >
+              Call Studio
+            </a>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

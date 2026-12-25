@@ -4,16 +4,19 @@ import { useEffect, useRef } from "react";
 import { Sparkles } from "lucide-react";
 import { BUSINESS, buildWhatsAppEnquiryUrl } from "@/data/business";
 import { MagneticButton } from "@/components/MagneticButton";
-import { ensureGsapRegistered, gsap, prefersReducedMotion } from "@/lib/motion";
+import { ensureGsapRegistered, gsap } from "@/lib/motion";
 
 export function NewBranchSection() {
+  const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     ensureGsapRegistered();
-    if (prefersReducedMotion() || !cardRef.current) return;
+    if (!sectionRef.current || !cardRef.current) return;
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         cardRef.current,
         { y: 24, opacity: 0 },
@@ -29,9 +32,27 @@ export function NewBranchSection() {
           },
         }
       );
-    }, cardRef);
 
-    return () => ctx.revert();
+      if (badgeRef.current) {
+        gsap.fromTo(
+          badgeRef.current,
+          { letterSpacing: "0.4em", opacity: 0.5 },
+          {
+            letterSpacing: "0.24em",
+            opacity: 1,
+            duration: 0.8,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: cardRef.current,
+              start: "top 82%",
+              once: true,
+            },
+          }
+        );
+      }
+    });
+
+    return () => mm.revert();
   }, []);
 
   const notifyUrl = buildWhatsAppEnquiryUrl(
@@ -41,16 +62,20 @@ export function NewBranchSection() {
   return (
     <section
       id="new-branch"
+      ref={sectionRef}
       className="relative border-t border-[#333333] bg-[#181818] py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div
           ref={cardRef}
-          className="border border-[#333333] bg-[#101010] p-8 sm:p-12 lg:p-16"
+          className="relative overflow-hidden border border-[#333333] bg-[#101010] bg-editorial-grid p-8 sm:p-12 lg:p-16"
         >
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2.5 border border-[#D7FF32] bg-[#D7FF32]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[#D7FF32]">
+              <div
+                ref={badgeRef}
+                className="inline-flex items-center gap-2.5 border border-[#D7FF32] bg-[#D7FF32]/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.24em] text-[#D7FF32]"
+              >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{BUSINESS.location.upcomingBranch.status}</span>
               </div>
@@ -69,7 +94,7 @@ export function NewBranchSection() {
 
               <div className="grid grid-cols-1 gap-4 border-t border-[#333333] pt-6 sm:grid-cols-2 text-xs">
                 <div>
-                  <span className="uppercase tracking-[0.2em] text-[#777777]">
+                  <span className="uppercase tracking-[0.2em] text-[#A0A0A0]">
                     Currently Open &amp; Active
                   </span>
                   <p className="mt-1 font-semibold text-[#F4F4F4]">
@@ -77,11 +102,11 @@ export function NewBranchSection() {
                   </p>
                 </div>
                 <div>
-                  <span className="uppercase tracking-[0.2em] text-[#777777]">
+                  <span className="uppercase tracking-[0.2em] text-[#A0A0A0]">
                     Upcoming AC Unisex Facility
                   </span>
                   <p className="mt-1 font-semibold text-[#D7FF32]">
-                    In Development · Coming Soon (Not Yet Open)
+                    In Development · Coming Soon (Opening Date TBA)
                   </p>
                 </div>
               </div>
@@ -98,7 +123,7 @@ export function NewBranchSection() {
             {/* Honest Pending Photography Frame */}
             <div className="lg:col-span-5">
               <div className="flex min-h-[280px] flex-col justify-between border border-dashed border-[#333333] bg-[#181818] p-7">
-                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-[#777777]">
+                <div className="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-[#A0A0A0]">
                   <span>New Branch Preview</span>
                   <span className="text-[#D7FF32]">Coming Soon</span>
                 </div>
@@ -112,7 +137,7 @@ export function NewBranchSection() {
                     release by {BUSINESS.founder}.
                   </p>
                 </div>
-                <div className="border-t border-[#333333] pt-3 text-[11px] uppercase tracking-[0.18em] text-[#777777]">
+                <div className="border-t border-[#333333] pt-3 text-[11px] uppercase tracking-[0.18em] text-[#A0A0A0]">
                   Slot: public/images/arokiya/events/ · Pending Approval
                 </div>
               </div>

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Anton, Bebas_Neue, Inter, Manrope, Oswald } from "next/font/google";
+import { Anton, Inter, Oswald } from "next/font/google";
 import "./globals.css";
 import { BUSINESS } from "@/data/business";
 import { buildHealthClubJsonLd, DEFAULT_KEYWORDS, SITE_URL } from "@/lib/seo";
 import { MotionShell } from "@/components/MotionShell";
-import { CinematicIntro } from "@/components/CinematicIntro";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingActions } from "@/components/FloatingActions";
@@ -17,16 +16,9 @@ const anton = Anton({
   display: "swap",
 });
 
-const bebas = Bebas_Neue({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-bebas",
-  display: "swap",
-});
-
 const oswald = Oswald({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
   variable: "--font-oswald",
   display: "swap",
 });
@@ -34,12 +26,6 @@ const oswald = Oswald({
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  variable: "--font-manrope",
   display: "swap",
 });
 
@@ -75,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${anton.variable} ${bebas.variable} ${oswald.variable} ${inter.variable} ${manrope.variable} h-full antialiased`}
+      className={`${anton.variable} ${oswald.variable} ${inter.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#101010] text-[#F4F4F4]">
         <script
@@ -88,7 +74,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
-        <CinematicIntro />
         <MotionShell>
           <Navbar />
           <main id="main-content" className="flex-1">

@@ -32,7 +32,7 @@ export function PageHero({
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-[#777777]">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.24em] text-[#A0A0A0]">
           <Link href="/" className="hover:text-[#D7FF32] transition-colors">
             Home
           </Link>

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
   TRAINING_PROGRAMS,
@@ -10,6 +10,7 @@ import {
 } from "@/data/programs";
 import { ArokiyaMediaImage } from "@/components/ArokiyaMediaImage";
 import { MagneticButton } from "@/components/MagneticButton";
+import { ensureGsapRegistered, gsap } from "@/lib/motion";
 
 const CATEGORIES: ProgramCategory[] = [
   "All",
@@ -19,6 +20,8 @@ const CATEGORIES: ProgramCategory[] = [
 ];
 
 export function ProgramsSection({ compact = false }: { compact?: boolean }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<ProgramCategory>("All");
   const [activeProgramId, setActiveProgramId] = useState<string>(
@@ -34,13 +37,67 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
     filteredPrograms.find((p) => p.id === activeProgramId) ??
     filteredPrograms[0];
 
+  // Initial staggered scroll entrance
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (!sectionRef.current) return;
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.fromTo(
+        ".program-card",
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    });
+
+    return () => mm.revert();
+  }, []);
+
+  // Smooth transition when category filter changes
+  const handleSelectCategory = (category: ProgramCategory) => {
+    setSelectedCategory(category);
+    const nextList =
+      category === "All"
+        ? TRAINING_PROGRAMS
+        : TRAINING_PROGRAMS.filter((p) => p.category === category);
+    if (nextList[0]) setActiveProgramId(nextList[0].id);
+
+    ensureGsapRegistered();
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      gridRef.current
+    ) {
+      requestAnimationFrame(() => {
+        gsap.fromTo(
+          ".program-card",
+          { y: 14, opacity: 0.4 },
+          { y: 0, opacity: 1, duration: 0.35, stagger: 0.04, ease: "power2.out" }
+        );
+      });
+    }
+  };
+
   return (
     <section
       id="programs-section"
+      ref={sectionRef}
       className="relative border-t border-[#333333] bg-[#101010] py-20 sm:py-28 lg:py-36"
     >
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-12">
-        {/* Header + Filter Controls */}
+        {/* Header + Working Category Filter Controls */}
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.26em] text-[#D7FF32]">
@@ -58,123 +115,118 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
           >
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category;
+              const count =
+                category === "All"
+                  ? TRAINING_PROGRAMS.length
+                  : TRAINING_PROGRAMS.filter((p) => p.category === category).length;
               return (
                 <button
                   key={category}
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => {
-                    setSelectedCategory(category);
-                    const nextList =
-                      category === "All"
-                        ? TRAINING_PROGRAMS
-                        : TRAINING_PROGRAMS.filter(
-                            (p) => p.category === category
-                          );
-                    if (nextList[0]) setActiveProgramId(nextList[0].id);
-                  }}
-                  className={`border px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] transition-colors ${
+                  onClick={() => handleSelectCategory(category)}
+                  className={`relative border px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 active:scale-[0.98] ${
                     active
                       ? "border-[#D7FF32] bg-[#D7FF32] text-[#101010]"
-                      : "border-[#333333] bg-[#181818] text-[#A0A0A0] hover:border-[#F4F4F4] hover:text-[#F4F4F4]"
+                      : "border-[#333333] bg-[#181818] text-[#D0D0D0] hover:border-[#F4F4F4] hover:text-[#F4F4F4]"
                   }`}
                 >
-                  {category}
+                  <span>{category}</span>
+                  <span
+                    className={`ml-2 text-[10px] ${
+                      active ? "text-[#101010]/80" : "text-[#A0A0A0]"
+                    }`}
+                  >
+                    ({count})
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Asymmetrical Editorial Index + Sticky Visual Preview */}
-        <div className="mt-14 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Interactive Program Index */}
-          <div className="lg:col-span-7 divide-y divide-[#333333] border-y border-[#333333]">
+        {/* Interactive Program Visual Grid + Sticky Focus Spotlight */}
+        <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Interactive Cards Grid */}
+          <div
+            ref={gridRef}
+            className="lg:col-span-7 grid grid-cols-1 gap-4 sm:grid-cols-2"
+          >
             {filteredPrograms.map((program) => {
               const isSelected = program.id === activeProgram.id;
               return (
-                <div
+                <article
                   key={program.id}
                   id={program.id}
                   onMouseEnter={() => setActiveProgramId(program.id)}
-                  className={`group transition-colors duration-300 ${
-                    isSelected ? "bg-[#181818]" : "hover:bg-[#181818]/60"
+                  className={`program-card group relative flex flex-col justify-between overflow-hidden border bg-[#181818] transition-colors duration-300 ${
+                    isSelected
+                      ? "border-[#D7FF32]"
+                      : "border-[#333333] hover:border-[#D7FF32]/70"
                   }`}
                 >
+                  {/* Animated Lime Top Accent Border */}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute top-0 left-0 right-0 z-10 h-[3px] bg-[#D7FF32] origin-left transition-transform duration-300 ${
+                      isSelected
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
+
                   <button
                     type="button"
                     onClick={() => setActiveProgramId(program.id)}
-                    aria-expanded={isSelected}
-                    className="flex w-full items-start justify-between gap-4 px-4 py-6 text-left sm:px-6"
+                    aria-pressed={isSelected}
+                    className="block w-full text-left focus:outline-none"
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-6">
-                      <span
-                        className={`font-condensed text-sm tracking-[0.2em] ${
-                          isSelected ? "text-[#D7FF32]" : "text-[#777777]"
-                        }`}
-                      >
+                    <div className="relative h-44 w-full overflow-hidden border-b border-[#333333] bg-[#101010]">
+                      <ArokiyaMediaImage
+                        assetKey={program.imageKey}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 28vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#101010]/80 via-transparent to-transparent"
+                      />
+                      <span className="absolute left-3 top-3 border border-[#333333] bg-[#101010]/90 px-2.5 py-1 font-condensed text-xs tracking-[0.2em] text-[#D7FF32]">
                         {program.index}
                       </span>
-                      <div>
+                    </div>
+
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-3">
                         <h3
-                          className={`font-display text-2xl sm:text-4xl uppercase tracking-wide transition-transform duration-300 group-hover:translate-x-1 ${
+                          className={`font-display text-2xl uppercase tracking-wide transition-transform duration-300 group-hover:translate-x-1 ${
                             isSelected ? "text-[#D7FF32]" : "text-[#F4F4F4]"
                           }`}
                         >
                           {program.title}
                         </h3>
-                        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#A0A0A0]">
-                          {program.shortDescription}
-                        </p>
+                        <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-[#D7FF32] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
+                      <p className="mt-2 text-xs leading-relaxed text-[#A0A0A0]">
+                        {program.shortDescription}
+                      </p>
                     </div>
-
-                    <span
-                      className={`mt-1 flex h-10 w-10 shrink-0 items-center justify-center border transition-colors ${
-                        isSelected
-                          ? "border-[#D7FF32] bg-[#D7FF32] text-[#101010]"
-                          : "border-[#333333] text-[#F4F4F4]"
-                      }`}
-                    >
-                      <ArrowUpRight className="h-4 w-4" />
-                    </span>
                   </button>
 
-                  {/* Mobile inline image & detail */}
-                  {isSelected && (
-                    <div className="px-4 pb-6 sm:px-6 lg:hidden space-y-4">
-                      <div className="overflow-hidden border border-[#333333]">
-                        <ArokiyaMediaImage
-                          assetKey={program.imageKey}
-                          sizes="100vw"
-                          className="w-full h-auto object-cover"
-                        />
-                      </div>
-                      <p className="text-sm text-[#F4F4F4]/90">
-                        {program.detailDescription}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {program.highlights.map((tag) => (
-                          <span
-                            key={tag}
-                            className="border border-[#333333] bg-[#242424] px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-[#D7FF32]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <MagneticButton
-                        href={`/?goal=${encodeURIComponent(
-                          program.title
-                        )}#membership-enquiry`}
-                        variant="lime"
-                      >
-                        Enquire {program.title}
-                      </MagneticButton>
-                    </div>
-                  )}
-                </div>
+                  <div className="border-t border-[#333333] px-5 py-3 flex items-center justify-between text-[11px] uppercase tracking-[0.16em]">
+                    <span className="text-[#A0A0A0]">{program.focusTag}</span>
+                    <Link
+                      href={`/?goal=${encodeURIComponent(
+                        program.title
+                      )}#membership-enquiry`}
+                      className="font-bold text-[#D7FF32] hover:underline"
+                    >
+                      Enquire →
+                    </Link>
+                  </div>
+                </article>
               );
             })}
           </div>
@@ -182,27 +234,20 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
           {/* Sticky Desktop Photographic Stage */}
           <div className="hidden lg:block lg:col-span-5">
             <div className="sticky top-28 border border-[#333333] bg-[#181818]">
-              <AnimatePresence mode="wait">
-                <motion.div
+              <div className="relative h-[340px] w-full overflow-hidden border-b border-[#333333] bg-[#101010]">
+                <ArokiyaMediaImage
                   key={activeProgram.id}
-                  initial={{ opacity: 0.2, scale: 1.03 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0.2 }}
-                  transition={{ duration: 0.35, ease: "easeOut" }}
-                  className="overflow-hidden border-b border-[#333333]"
-                >
-                  <ArokiyaMediaImage
-                    assetKey={activeProgram.imageKey}
-                    sizes="42vw"
-                    className="w-full h-auto max-h-[380px] object-cover"
-                  />
-                </motion.div>
-              </AnimatePresence>
+                  assetKey={activeProgram.imageKey}
+                  fill
+                  sizes="40vw"
+                  className="object-cover transition-transform duration-700"
+                />
+              </div>
 
               <div className="p-6 space-y-5">
                 <div className="flex items-center justify-between text-xs uppercase tracking-[0.22em]">
                   <span className="text-[#D7FF32]">{activeProgram.focusTag}</span>
-                  <span className="text-[#777777]">{activeProgram.category}</span>
+                  <span className="text-[#A0A0A0]">{activeProgram.category}</span>
                 </div>
 
                 <h3 className="font-display text-3xl uppercase text-[#F4F4F4]">
