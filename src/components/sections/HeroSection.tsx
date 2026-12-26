@@ -22,7 +22,6 @@ export function HeroSection() {
   const bgRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const limeRuleRef = useRef<HTMLDivElement>(null);
-  const railLineRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     ensureGsapRegistered();
@@ -87,15 +86,6 @@ export function HeroSection() {
           );
         }
 
-        if (railLineRef.current) {
-          tl.fromTo(
-            railLineRef.current,
-            { scaleY: 0, transformOrigin: "top center" },
-            { scaleY: 1, duration: 0.4, ease: "power2.out" },
-            0.18
-          );
-        }
-
         tl.fromTo(
           ".hero-stagger",
           { y: 12 },
@@ -154,20 +144,6 @@ export function HeroSection() {
           aria-hidden="true"
           className="bg-editorial-grid absolute inset-0 opacity-45"
         />
-      </div>
-
-      {/* Vertical Information Edge Labels */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute right-6 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-12 lg:flex"
-      >
-        <span className="origin-right rotate-90 text-[11px] font-semibold uppercase tracking-[0.35em] text-[#D7FF32]">
-          EST. {BUSINESS.establishedYear}
-        </span>
-        <span ref={railLineRef} className="h-16 w-[1px] bg-[#D7FF32]/60" />
-        <span className="origin-right rotate-90 text-[11px] font-medium uppercase tracking-[0.32em] text-[#A0A0A0]">
-          {BUSINESS.location.shortLabel}
-        </span>
       </div>
 
       {/* Left-aligned Editorial Content */}
