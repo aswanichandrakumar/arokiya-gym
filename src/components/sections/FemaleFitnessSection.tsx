@@ -25,16 +25,16 @@ export function FemaleFitnessSection() {
 
         gsap.fromTo(
           ".female-stagger",
-          { y: 20, opacity: 0 },
+          { y: 14, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            stagger: 0.1,
+            duration: 0.36,
+            stagger: 0.05,
             ease: "power3.out",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 80%",
+              start: "top 90%",
               once: true,
             },
           }
@@ -46,11 +46,11 @@ export function FemaleFitnessSection() {
             { clipPath: "inset(0 0 100% 0)" },
             {
               clipPath: "inset(0 0 0% 0)",
-              duration: 0.9,
+              duration: 0.45,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: heroPhotoRef.current,
-                start: "top 84%",
+                start: "top 90%",
                 once: true,
               },
             }

@@ -56,16 +56,16 @@ export function InstagramSocialSection() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".social-grid-card",
-        { y: 20, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.6,
-          stagger: 0.08,
+          duration: 0.35,
+          stagger: 0.04,
           ease: "power3.out",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 80%",
+            start: "top 90%",
             once: true,
           },
         }

@@ -22,6 +22,7 @@ const CATEGORIES: ProgramCategory[] = [
 export function ProgramsSection({ compact = false }: { compact?: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const spotlightStageRef = useRef<HTMLDivElement>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<ProgramCategory>("All");
   const [activeProgramId, setActiveProgramId] = useState<string>(
@@ -46,16 +47,16 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".program-card",
-        { y: 24, opacity: 0 },
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.06,
+          duration: 0.35,
+          stagger: 0.03,
           ease: "power3.out",
           scrollTrigger: {
             trigger: gridRef.current,
-            start: "top 82%",
+            start: "top 90%",
             once: true,
           },
         }
@@ -64,6 +65,23 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
 
     return () => mm.revert();
   }, []);
+
+  // Animate desktop spotlight image & info when active program changes
+  useEffect(() => {
+    if (
+      !spotlightStageRef.current ||
+      typeof window === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    ensureGsapRegistered();
+    gsap.fromTo(
+      spotlightStageRef.current,
+      { clipPath: "inset(0 0 10% 0)", scale: 1.03 },
+      { clipPath: "inset(0 0 0% 0)", scale: 1, duration: 0.24, ease: "power3.out" }
+    );
+  }, [activeProgramId]);
 
   // Smooth transition when category filter changes
   const handleSelectCategory = (category: ProgramCategory) => {
@@ -160,7 +178,7 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
                   key={program.id}
                   id={program.id}
                   onMouseEnter={() => setActiveProgramId(program.id)}
-                  className={`program-card group relative flex flex-col justify-between overflow-hidden border bg-[#181818] transition-colors duration-300 ${
+                  className={`program-card group relative flex flex-col justify-between overflow-hidden border bg-[#181818] transition-all duration-300 lg:hover:-translate-y-1 ${
                     isSelected
                       ? "border-[#D7FF32]"
                       : "border-[#333333] hover:border-[#D7FF32]/70"
@@ -234,7 +252,10 @@ export function ProgramsSection({ compact = false }: { compact?: boolean }) {
           {/* Sticky Desktop Photographic Stage */}
           <div className="hidden lg:block lg:col-span-5">
             <div className="sticky top-28 border border-[#333333] bg-[#181818]">
-              <div className="relative h-[340px] w-full overflow-hidden border-b border-[#333333] bg-[#101010]">
+              <div
+                ref={spotlightStageRef}
+                className="relative h-[340px] w-full overflow-hidden border-b border-[#333333] bg-[#101010]"
+              >
                 <ArokiyaMediaImage
                   key={activeProgram.id}
                   assetKey={activeProgram.imageKey}

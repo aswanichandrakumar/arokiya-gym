@@ -4,6 +4,7 @@ import "./globals.css";
 import { BUSINESS } from "@/data/business";
 import { buildHealthClubJsonLd, DEFAULT_KEYWORDS, SITE_URL } from "@/lib/seo";
 import { MotionShell } from "@/components/MotionShell";
+import { OpeningLoader } from "@/components/OpeningLoader";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { FloatingActions } from "@/components/FloatingActions";
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to main content
         </a>
+        <OpeningLoader />
         <MotionShell>
           <Navbar />
           <main id="main-content" className="flex-1">

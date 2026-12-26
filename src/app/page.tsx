@@ -9,6 +9,7 @@ import { ReviewsSection } from "@/components/sections/ReviewsSection";
 import { InstagramSocialSection } from "@/components/sections/InstagramSocialSection";
 import { NewBranchSection } from "@/components/sections/NewBranchSection";
 import { MembershipEnquirySection } from "@/components/sections/MembershipEnquirySection";
+import { ContactBarbellSection } from "@/components/sections/ContactBarbellSection";
 
 export const metadata = buildPageMetadata({
   title: "Arokiya Gym & Fitness Studio (Unisex) | Mettupalayam, Est. 1999",
@@ -30,6 +31,7 @@ export default function HomePage() {
       <InstagramSocialSection />
       <NewBranchSection />
       <MembershipEnquirySection />
+      <ContactBarbellSection />
     </>
   );
 }

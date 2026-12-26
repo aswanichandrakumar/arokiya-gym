@@ -5,6 +5,7 @@ import { BUSINESS } from "@/data/business";
 import { PageHero } from "@/components/sections/PageHero";
 import { MembershipEnquirySection } from "@/components/sections/MembershipEnquirySection";
 import { StudioStatusBadge } from "@/components/StudioStatusBadge";
+import { ContactBarbellSection } from "@/components/sections/ContactBarbellSection";
 
 export const metadata = buildPageMetadata({
   title: "Contact, Address & Directions",
@@ -131,6 +132,7 @@ export default function ContactPage() {
       </section>
 
       <MembershipEnquirySection />
+      <ContactBarbellSection />
     </>
   );
 }

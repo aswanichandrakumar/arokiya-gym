@@ -66,16 +66,16 @@ export function ReviewsSection() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".review-reveal-card",
-        { y: 20, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.6,
-          stagger: 0.1,
+          duration: 0.35,
+          stagger: 0.05,
           ease: "power3.out",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 80%",
+            start: "top 90%",
             once: true,
           },
         }

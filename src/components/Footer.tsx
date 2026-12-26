@@ -20,16 +20,16 @@ export function Footer() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".footer-col-reveal",
-        { y: 20, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.65,
-          stagger: 0.1,
+          duration: 0.36,
+          stagger: 0.05,
           ease: "power3.out",
           scrollTrigger: {
             trigger: footerRef.current,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -38,14 +38,14 @@ export function Footer() {
       if (wordmarkRef.current) {
         gsap.fromTo(
           wordmarkRef.current,
-          { yPercent: 35 },
+          { yPercent: 25 },
           {
             yPercent: 0,
-            duration: 0.8,
+            duration: 0.42,
             ease: "power3.out",
             scrollTrigger: {
               trigger: wordmarkRef.current,
-              start: "top 95%",
+              start: "top 96%",
               once: true,
             },
           }

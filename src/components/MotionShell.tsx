@@ -48,7 +48,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
     const initLenis = () => {
       if (lenis) return;
       lenis = new Lenis({
-        duration: 1.0,
+        duration: 0.65,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
         autoRaf: false,
@@ -63,7 +63,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
       gsap.ticker.lagSmoothing(0);
 
       window.__arokiyaScrollTop = () => {
-        lenis?.scrollTo(0, { duration: 0.9 });
+        lenis?.scrollTo(0, { duration: 0.5 });
       };
     };
 
@@ -72,7 +72,7 @@ export function MotionShell({ children }: { children: React.ReactNode }) {
     };
 
     // Defer Lenis boot slightly past first paint so initial TBT stays low
-    initTimer = setTimeout(initLenis, 900);
+    initTimer = setTimeout(initLenis, 250);
     window.addEventListener("wheel", initLenis, { once: true, passive: true });
 
     return () => {

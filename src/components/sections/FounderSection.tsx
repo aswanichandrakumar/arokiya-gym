@@ -30,11 +30,11 @@ export function FounderSection() {
             { clipPath: "inset(0 0 100% 0)" },
             {
               clipPath: "inset(0 0 0% 0)",
-              duration: 0.95,
+              duration: 0.48,
               ease: "power3.out",
               scrollTrigger: {
                 trigger: portraitRef.current,
-                start: "top 82%",
+                start: "top 90%",
                 once: true,
               },
             }
@@ -62,12 +62,12 @@ export function FounderSection() {
           { yPercent: 100 },
           {
             yPercent: 0,
-            duration: 0.7,
-            stagger: 0.12,
+            duration: 0.38,
+            stagger: 0.06,
             ease: "power3.out",
             scrollTrigger: {
               trigger: ".founder-copy",
-              start: "top 82%",
+              start: "top 90%",
               once: true,
             },
           }
@@ -75,16 +75,16 @@ export function FounderSection() {
 
         gsap.fromTo(
           ".founder-philosophy-item",
-          { y: 18, opacity: 0 },
+          { y: 12, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.6,
-            stagger: 0.12,
+            duration: 0.35,
+            stagger: 0.05,
             ease: "power2.out",
             scrollTrigger: {
               trigger: ".founder-philosophy",
-              start: "top 85%",
+              start: "top 92%",
               once: true,
             },
           }
@@ -92,16 +92,16 @@ export function FounderSection() {
 
         gsap.fromTo(
           ".trainer-card",
-          { y: 24, opacity: 0 },
+          { y: 16, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.6,
-            stagger: 0.1,
+            duration: 0.36,
+            stagger: 0.05,
             ease: "power3.out",
             scrollTrigger: {
               trigger: ".trainer-grid",
-              start: "top 84%",
+              start: "top 92%",
               once: true,
             },
           }

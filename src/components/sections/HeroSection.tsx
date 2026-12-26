@@ -22,6 +22,7 @@ export function HeroSection() {
   const bgRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const limeRuleRef = useRef<HTMLDivElement>(null);
+  const railLineRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     ensureGsapRegistered();
@@ -36,67 +37,74 @@ export function HeroSection() {
       },
       (context) => {
         const isDesktop = Boolean(context.conditions?.desktop);
+        const tl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          delay: 0,
+        });
 
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-        // 1 & 2. Background clip-path transition + slow scale 1.08 -> 1.00
         if (bgRef.current) {
           tl.fromTo(
             bgRef.current,
-            { clipPath: "inset(3% 2% 3% 2%)", scale: isDesktop ? 1.08 : 1.04 },
+            { clipPath: "inset(3% 1.5% 3% 1.5%)", scale: isDesktop ? 1.06 : 1.03 },
             {
               clipPath: "inset(0% 0% 0% 0%)",
               scale: 1,
-              duration: isDesktop ? 1.15 : 0.85,
+              duration: isDesktop ? 0.6 : 0.45,
               ease: "power3.out",
             },
             0
           );
         }
 
-        // 3. Arokiya logo fades & scales into view
         if (logoRef.current) {
           tl.fromTo(
             logoRef.current,
-            { scale: 0.86, opacity: 0.7 },
-            { scale: 1, opacity: 1, duration: 0.55 },
-            0.1
+            { scale: 0.88, opacity: 0.75 },
+            { scale: 1, opacity: 1, duration: 0.35, ease: "power3.out" },
+            0.04
           );
         }
 
-        // 4. Main heading word-by-word reveal (keeps text readable during motion)
         tl.fromTo(
           ".hero-word-token",
-          { yPercent: 32 },
+          { yPercent: 35, skewY: isDesktop ? 1.8 : 0.8 },
           {
             yPercent: 0,
-            duration: isDesktop ? 0.65 : 0.5,
-            stagger: isDesktop ? 0.07 : 0.04,
+            skewY: 0,
+            duration: isDesktop ? 0.42 : 0.32,
+            stagger: isDesktop ? 0.035 : 0.025,
             ease: "power4.out",
           },
-          0.12
+          0.05
         );
 
-        // 5. Electric lime accent line draws across
         if (limeRuleRef.current) {
           tl.fromTo(
             limeRuleRef.current,
             { scaleX: 0, transformOrigin: "left center" },
-            { scaleX: 1, duration: 0.7, ease: "power3.inOut" },
-            0.35
+            { scaleX: 1, duration: 0.4, ease: "power3.out" },
+            0.16
           );
         }
 
-        // 6 & 7. Supporting description + CTAs stagger in
+        if (railLineRef.current) {
+          tl.fromTo(
+            railLineRef.current,
+            { scaleY: 0, transformOrigin: "top center" },
+            { scaleY: 1, duration: 0.4, ease: "power2.out" },
+            0.18
+          );
+        }
+
         tl.fromTo(
           ".hero-stagger",
-          { y: 14 },
+          { y: 12 },
           {
             y: 0,
-            duration: 0.55,
-            stagger: 0.08,
+            duration: 0.35,
+            stagger: 0.045,
           },
-          0.42
+          0.2
         );
 
         if (isDesktop && bgRef.current) {
@@ -142,6 +150,10 @@ export function HeroSection() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-t from-[#101010] via-transparent to-[#101010]/60"
         />
+        <div
+          aria-hidden="true"
+          className="bg-editorial-grid absolute inset-0 opacity-45"
+        />
       </div>
 
       {/* Vertical Information Edge Labels */}
@@ -152,7 +164,7 @@ export function HeroSection() {
         <span className="origin-right rotate-90 text-[11px] font-semibold uppercase tracking-[0.35em] text-[#D7FF32]">
           EST. {BUSINESS.establishedYear}
         </span>
-        <span className="h-16 w-[1px] bg-[#333333]" />
+        <span ref={railLineRef} className="h-16 w-[1px] bg-[#D7FF32]/60" />
         <span className="origin-right rotate-90 text-[11px] font-medium uppercase tracking-[0.32em] text-[#A0A0A0]">
           {BUSINESS.location.shortLabel}
         </span>
@@ -161,25 +173,23 @@ export function HeroSection() {
       {/* Left-aligned Editorial Content */}
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12">
         <div className="max-w-4xl">
-          <div className="hero-stagger mb-5 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase tracking-[0.22em]">
+          <div className="hero-stagger mb-6 inline-flex flex-wrap items-center gap-3 border border-[#333333] bg-[#101010]/90 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.2em]">
             <div
               ref={logoRef}
-              className="flex h-10 w-10 items-center justify-center border border-[#333333] bg-[#101010]/85 p-1"
+              className="flex h-8 w-8 items-center justify-center overflow-hidden"
             >
               <ArokiyaMediaImage
                 assetKey="branding/arokiya-crest"
-                sizes="40px"
+                sizes="32px"
                 priority
                 className="h-full w-full object-contain"
               />
             </div>
-            <span className="inline-flex items-center gap-2 border border-[#D7FF32]/60 bg-[#101010]/85 px-3 py-1.5 text-[#D7FF32]">
-              <span className="h-1.5 w-1.5 bg-[#D7FF32]" />
-              EST. {BUSINESS.establishedYear}
-            </span>
+            <span className="text-[#D7FF32]">EST. {BUSINESS.establishedYear}</span>
+            <span className="text-[#333333]">|</span>
             <StudioStatusBadge />
-            <span className="text-[#D4D4D4]">
-              {BUSINESS.location.shortLabel} · UNISEX STUDIO
+            <span className="hidden sm:inline text-[#D4D4D4]">
+              · {BUSINESS.location.shortLabel}
             </span>
           </div>
 
@@ -188,7 +198,7 @@ export function HeroSection() {
               <span key={`${item.text}-${idx}`}>
                 <span className="inline-block overflow-hidden align-bottom mr-[0.22em]">
                   <span
-                    className={`hero-word-token inline-block ${
+                    className={`hero-word-token inline-block will-change-transform ${
                       item.accent ? "text-[#D7FF32]" : "text-[#F4F4F4]"
                     }`}
                   >
@@ -206,7 +216,7 @@ export function HeroSection() {
             className="mt-5 h-[3px] w-full max-w-xl bg-[#D7FF32]"
           />
 
-          <p className="hero-stagger mt-6 max-w-xl text-base leading-relaxed text-[#F4F4F4]/90 sm:text-lg">
+          <p className="hero-stagger mt-6 max-w-xl border-l-2 border-[#D7FF32] pl-4 text-base leading-relaxed text-[#F4F4F4]/90 sm:text-lg">
             {BUSINESS.supportingCopy}
           </p>
 
@@ -220,9 +230,15 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Bottom Metadata & Scroll Indicator */}
-        <div className="hero-stagger mt-12 flex flex-wrap items-end justify-between gap-6 border-t border-[#333333]/80 pt-6">
-          <div className="flex flex-wrap gap-8 text-xs uppercase tracking-[0.2em] text-[#A0A0A0]">
+        {/* Bottom Architectural Metadata & Scroll Indicator */}
+        <div className="hero-stagger mt-12 grid grid-cols-2 gap-6 border-t border-[#333333]/90 pt-6 sm:grid-cols-4 lg:flex lg:items-end lg:justify-between">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:flex lg:gap-10 text-xs uppercase tracking-[0.2em] text-[#A0A0A0] col-span-2 sm:col-span-3">
+            <div>
+              <span className="block text-[#A0A0A0]">Legacy</span>
+              <span className="mt-1 block font-display text-lg text-[#D7FF32]">
+                {BUSINESS.yearsOfLegacy}+ Years
+              </span>
+            </div>
             <div>
               <span className="block text-[#A0A0A0]">Founder</span>
               <span className="mt-1 block font-semibold text-[#F4F4F4]">
@@ -238,17 +254,17 @@ export function HeroSection() {
             <div>
               <span className="block text-[#A0A0A0]">Location</span>
               <span className="mt-1 block font-semibold text-[#F4F4F4]">
-                Sai Towers · Mettupalayam
+                Sai Towers · MTP
               </span>
             </div>
           </div>
 
           <a
             href="#legacy-section"
-            className="group inline-flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#D7FF32]"
+            className="group col-span-2 sm:col-span-1 inline-flex items-center justify-self-start lg:justify-self-end gap-3 text-xs font-semibold uppercase tracking-[0.24em] text-[#D7FF32]"
           >
             <span>Scroll to Legacy</span>
-            <span className="flex h-9 w-9 items-center justify-center border border-[#333333] transition-colors group-hover:border-[#D7FF32]">
+            <span className="flex h-10 w-10 items-center justify-center border border-[#333333] bg-[#181818] transition-colors group-hover:border-[#D7FF32]">
               <span className="inline-flex animate-scroll-indicator">
                 <ArrowDown className="h-4 w-4" />
               </span>

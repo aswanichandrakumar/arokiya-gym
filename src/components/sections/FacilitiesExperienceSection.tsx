@@ -22,6 +22,7 @@ const FACILITY_KEYS = [
 export function FacilitiesExperienceSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const scrollTrackRef = useRef<HTMLDivElement>(null);
+  const trackBarRef = useRef<HTMLDivElement>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const items: MediaAsset[] = FACILITY_KEYS.map((k) => getMediaAsset(k));
@@ -34,17 +35,17 @@ export function FacilitiesExperienceSection() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".facility-clip-card",
-        { clipPath: "inset(8% 0% 8% 0%)", y: 20, opacity: 0.2 },
+        { clipPath: "inset(6% 0% 6% 0%)", y: 14, opacity: 0.35 },
         {
           clipPath: "inset(0% 0% 0% 0%)",
           y: 0,
           opacity: 1,
-          duration: 0.75,
-          stagger: 0.12,
+          duration: 0.42,
+          stagger: 0.06,
           ease: "power3.out",
           scrollTrigger: {
             trigger: ".facility-bento",
-            start: "top 82%",
+            start: "top 90%",
             once: true,
           },
         }
@@ -52,16 +53,16 @@ export function FacilitiesExperienceSection() {
 
       gsap.fromTo(
         ".facility-strip-card",
-        { y: 18, opacity: 0 },
+        { y: 12, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.55,
-          stagger: 0.08,
+          duration: 0.32,
+          stagger: 0.04,
           ease: "power2.out",
           scrollTrigger: {
             trigger: scrollTrackRef.current,
-            start: "top 86%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -70,6 +71,15 @@ export function FacilitiesExperienceSection() {
 
     return () => mm.revert();
   }, []);
+
+  const handleTrackScroll = () => {
+    const el = scrollTrackRef.current;
+    const bar = trackBarRef.current;
+    if (!el || !bar) return;
+    const max = el.scrollWidth - el.clientWidth;
+    const pct = max <= 0 ? 1 : Math.min(1, Math.max(0.18, el.scrollLeft / max));
+    bar.style.transform = `scaleX(${pct})`;
+  };
 
   const nudgeScroll = (dir: -1 | 1) => {
     if (!scrollTrackRef.current) return;
@@ -188,6 +198,7 @@ export function FacilitiesExperienceSection() {
         {/* Horizontal Photo Showcase Track */}
         <div
           ref={scrollTrackRef}
+          onScroll={handleTrackScroll}
           className="mt-6 flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory"
           aria-label="Horizontal facilities photography showcase"
         >
@@ -216,6 +227,18 @@ export function FacilitiesExperienceSection() {
               </div>
             </button>
           ))}
+        </div>
+
+        {/* Interactive Horizontal Progress Indicator */}
+        <div
+          aria-hidden="true"
+          className="mt-2 h-[2px] w-full overflow-hidden bg-[#242424]"
+        >
+          <div
+            ref={trackBarRef}
+            className="h-full w-full origin-left bg-[#D7FF32] transition-transform duration-150 will-change-transform"
+            style={{ transform: "scaleX(0.25)" }}
+          />
         </div>
       </div>
 

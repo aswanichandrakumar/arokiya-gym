@@ -53,11 +53,11 @@ export function LegacySection() {
         const counter = { val: 0 };
         gsap.to(counter, {
           val: BUSINESS.yearsOfLegacy,
-          duration: 1.3,
+          duration: 0.65,
           ease: "power2.out",
           scrollTrigger: {
             trigger: countRef.current,
-            start: "top 86%",
+            start: "top 90%",
             once: true,
           },
           onUpdate: () => setYearsDisplay(Math.round(counter.val)),
@@ -73,28 +73,62 @@ export function LegacySection() {
               ease: "none",
               scrollTrigger: {
                 trigger: ".legacy-timeline",
-                start: "top 80%",
+                start: "top 86%",
                 end: "bottom 75%",
-                scrub: isDesktop ? 0.5 : false,
+                scrub: isDesktop ? 0.35 : false,
                 once: !isDesktop,
               },
             }
           );
         }
 
-        // Sequential milestone + marker reveal
+        // Stats strip stagger
         gsap.fromTo(
-          ".legacy-milestone",
-          { y: 24, opacity: 0 },
+          ".legacy-stat-cell",
+          { y: 12, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.65,
-            stagger: 0.15,
+            duration: 0.35,
+            stagger: 0.05,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: ".legacy-stats-bar",
+              start: "top 92%",
+              once: true,
+            },
+          }
+        );
+
+        // Sequential milestone + marker reveal
+        gsap.fromTo(
+          ".legacy-milestone",
+          { y: 16, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.38,
+            stagger: 0.07,
             ease: "power3.out",
             scrollTrigger: {
               trigger: ".legacy-timeline",
-              start: "top 82%",
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".legacy-marker-dot",
+          { scale: 0 },
+          {
+            scale: 1,
+            duration: 0.28,
+            stagger: 0.07,
+            ease: "back.out(1.6)",
+            scrollTrigger: {
+              trigger: ".legacy-timeline",
+              start: "top 90%",
               once: true,
             },
           }
@@ -182,8 +216,8 @@ export function LegacySection() {
         </div>
 
         {/* Verified Statistics Strip (No Invented Numbers) */}
-        <div className="mt-14 grid grid-cols-1 border-y border-[#333333] md:grid-cols-3">
-          <div className="border-b border-[#333333] py-6 md:border-b-0 md:border-r md:pr-8">
+        <div className="legacy-stats-bar mt-14 grid grid-cols-1 border-y border-[#333333] md:grid-cols-3">
+          <div className="legacy-stat-cell border-b border-[#333333] py-6 md:border-b-0 md:border-r md:pr-8">
             <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A0A0A0]">
               Established
             </span>
@@ -195,7 +229,7 @@ export function LegacySection() {
             </p>
           </div>
 
-          <div className="border-b border-[#333333] py-6 md:border-b-0 md:border-r md:px-8">
+          <div className="legacy-stat-cell border-b border-[#333333] py-6 md:border-b-0 md:border-r md:px-8">
             <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A0A0A0]">
               Google Rating &amp; Reviews
             </span>
@@ -226,7 +260,7 @@ export function LegacySection() {
             )}
           </div>
 
-          <div className="py-6 md:pl-8">
+          <div className="legacy-stat-cell py-6 md:pl-8">
             <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#A0A0A0]">
               Daily Studio Access
             </span>
@@ -260,7 +294,7 @@ export function LegacySection() {
               >
                 <span
                   aria-hidden="true"
-                  className="absolute -left-[31px] top-1.5 h-3.5 w-3.5 bg-[#101010] border-2 border-[#D7FF32] transition-transform duration-300 group-hover:scale-125"
+                  className="legacy-marker-dot absolute -left-[31px] top-1.5 h-3.5 w-3.5 bg-[#101010] border-2 border-[#D7FF32] transition-transform duration-300 group-hover:scale-125"
                 />
                 <div className="flex flex-wrap items-baseline gap-3">
                   <span className="font-display text-2xl tracking-wide text-[#D7FF32]">

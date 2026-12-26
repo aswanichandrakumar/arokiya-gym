@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Phone, X } from "lucide-react";
 import { BUSINESS } from "@/data/business";
 import { ArokiyaMediaImage } from "@/components/ArokiyaMediaImage";
 import { MagneticButton } from "@/components/MagneticButton";
+import { ensureGsapRegistered, gsap, prefersReducedMotion } from "@/lib/motion";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -22,6 +23,7 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const mobileOpen = openForPath === pathname;
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -38,6 +40,16 @@ export function Navbar() {
       if (e.key === "Escape") setOpenForPath(null);
     };
     window.addEventListener("keydown", onKey);
+
+    if (!prefersReducedMotion() && drawerRef.current) {
+      ensureGsapRegistered();
+      gsap.fromTo(
+        drawerRef.current.querySelectorAll(".mobile-nav-item"),
+        { x: -18, opacity: 0 },
+        { x: 0, opacity: 1, duration: 0.32, stagger: 0.045, ease: "power3.out" }
+      );
+    }
+
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
@@ -92,7 +104,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`relative py-2 text-xs font-semibold uppercase tracking-[0.2em] transition-colors ${
+                  className={`group relative py-2 text-xs font-semibold uppercase tracking-[0.2em] transition-colors ${
                     isActive
                       ? "text-[#D7FF32]"
                       : "text-[#F4F4F4]/85 hover:text-[#F4F4F4]"
@@ -102,7 +114,7 @@ export function Navbar() {
                   <span
                     aria-hidden="true"
                     className={`absolute bottom-0 left-0 right-0 h-[2px] bg-[#D7FF32] transition-transform duration-300 origin-left ${
-                      isActive ? "scale-x-100" : "scale-x-0"
+                      isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
                 </Link>
@@ -151,6 +163,7 @@ export function Navbar() {
 
       {/* Fullscreen Mobile Navigation Drawer */}
       <div
+        ref={drawerRef}
         id="mobile-nav-drawer"
         aria-hidden={!mobileOpen}
         className={`fixed inset-0 z-40 flex flex-col justify-between bg-[#101010] px-6 pt-28 pb-10 lg:hidden overflow-y-auto transition-all duration-150 ${
@@ -171,7 +184,7 @@ export function Navbar() {
                 href={item.href}
                 tabIndex={mobileOpen ? 0 : -1}
                 onClick={() => setOpenForPath(null)}
-                className={`group flex items-baseline justify-between border-b border-[#333333] py-4 ${
+                className={`mobile-nav-item group flex items-baseline justify-between border-b border-[#333333] py-4 ${
                   isActive ? "text-[#D7FF32]" : "text-[#F4F4F4]"
                 }`}
               >

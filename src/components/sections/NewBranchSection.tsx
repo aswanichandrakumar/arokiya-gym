@@ -19,15 +19,15 @@ export function NewBranchSection() {
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         cardRef.current,
-        { y: 24, opacity: 0 },
+        { y: 14, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.75,
+          duration: 0.38,
           ease: "power3.out",
           scrollTrigger: {
             trigger: cardRef.current,
-            start: "top 85%",
+            start: "top 90%",
             once: true,
           },
         }
@@ -36,15 +36,15 @@ export function NewBranchSection() {
       if (badgeRef.current) {
         gsap.fromTo(
           badgeRef.current,
-          { letterSpacing: "0.4em", opacity: 0.5 },
+          { letterSpacing: "0.34em", opacity: 0.6 },
           {
             letterSpacing: "0.24em",
             opacity: 1,
-            duration: 0.8,
+            duration: 0.4,
             ease: "power3.out",
             scrollTrigger: {
               trigger: cardRef.current,
-              start: "top 82%",
+              start: "top 90%",
               once: true,
             },
           }
